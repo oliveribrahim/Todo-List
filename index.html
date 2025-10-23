@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .todo-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .btn {
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .todo-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .todo-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+    </style>
+</head>
+<body class="p-4">
+    <div class="todo-container">
+        <h1 class="text-4xl font-bold text-center mb-8 text-white">Oliver Todo List</h1>
+        
+        <!-- Action Buttons -->
+        <div class="flex gap-2 mb-6 flex-wrap justify-center">
+            <button 
+                onclick="saveTodos()" 
+                class="btn bg-green-500 text-white px-4 py-2 hover:bg-green-600"
+            >
+                Save All
+            </button>
+            <button 
+                onclick="loadTodos()" 
+                class="btn bg-purple-500 text-white px-4 py-2 hover:bg-purple-600"
+            >
+                Load All
+            </button>
+            <button 
+                onclick="takeScreenshot()" 
+                class="btn bg-orange-500 text-white px-4 py-2 hover:bg-orange-600"
+            >
+                Screenshot
+            </button>
+            <button 
+                onclick="clearAll()" 
+                class="btn bg-red-500 text-white px-4 py-2 hover:bg-red-600"
+            >
+                Clear All
+            </button>
+        </div>
+        
+        <!-- Create New List Section -->
+        <div class="mb-6 text-center">
+            <div class="flex gap-2 justify-center items-center">
+                <input 
+                    type="text" 
+                    id="newListName" 
+                    placeholder="Enter new list name..." 
+                    class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                >
+                <button 
+                    onclick="createNewList()" 
+                    class="btn bg-purple-500 text-white px-4 py-2 hover:bg-purple-600"
+                >
+                    Create New List
+                </button>
+            </div>
+        </div>
+        
+        <!-- Two Column Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Work and Programming Column -->
+            <div class="bg-blue-50 p-6 rounded-lg">
+                <h2 class="text-2xl font-bold text-center mb-4 text-blue-800">Work & Programming</h2>
+                
+                <!-- Add Todo Form for Work -->
+                <div class="mb-4">
+                    <div class="flex gap-2 mb-4">
+                        <input 
+                            type="text" 
+                            id="workInput" 
+                            placeholder="Enter work todo..." 
+                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        >
+                        <button 
+                            onclick="addWorkTodo()" 
+                            class="btn bg-blue-500 text-white px-4 py-3 hover:bg-blue-600"
+                        >
+                            Add
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Work Todo List -->
+                <div id="workTodoList" class="space-y-2 max-h-80 overflow-y-auto">
+                    <!-- Work todos will be added here -->
+                </div>
+                
+                <!-- Work Stats and Clear Button -->
+                <div class="mt-4 text-center text-blue-600 text-sm">
+                    <span id="workCount">0</span> work todos
+                    <button 
+                        onclick="clearWorkTodos()" 
+                        class="btn bg-red-500 text-white px-3 py-1 text-sm hover:bg-red-600 ml-4"
+                    >
+                        Clear Work
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Church and Servant Column -->
+            <div class="bg-green-50 p-6 rounded-lg">
+                <h2 class="text-2xl font-bold text-center mb-4 text-green-800">Church & Servant</h2>
+                
+                <!-- Add Todo Form for Church -->
+                <div class="mb-4">
+                    <div class="flex gap-2 mb-4">
+                        <input 
+                            type="text" 
+                            id="churchInput" 
+                            placeholder="Enter church todo..." 
+                            class="flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+                        >
+                        <button 
+                            onclick="addChurchTodo()" 
+                            class="btn bg-green-500 text-white px-4 py-3 hover:bg-green-600"
+                        >
+                            Add
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Church Todo List -->
+                <div id="churchTodoList" class="space-y-2 max-h-80 overflow-y-auto">
+                    <!-- Church todos will be added here -->
+                </div>
+                
+                <!-- Church Stats and Clear Button -->
+                <div class="mt-4 text-center text-green-600 text-sm">
+                    <span id="churchCount">0</span> church todos
+                    <button 
+                        onclick="clearChurchTodos()" 
+                        class="btn bg-red-500 text-white px-3 py-1 text-sm hover:bg-red-600 ml-4"
+                    >
+                        Clear Church
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Custom Lists Container -->
+        <div id="customListsContainer" class="mt-8">
+            <h3 class="text-2xl font-bold text-center mb-6 text-white">Custom Lists</h3>
+            <div id="customListsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-8 max-h-200 overflow-y-auto pr-2">
+                <!-- Custom lists will be added here -->
+            </div>
+        </div>
+        
+        <!-- Overall Stats -->
+        <div class="mt-6 text-center text-white">
+            Total: <span id="totalCount">0</span> todos
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
